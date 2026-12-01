@@ -33,6 +33,7 @@ npm.cmd run dev                      # 启动 Vite，访问 http://localhost:517
 
 - 远程仓库：`origin = https://github.com/zhuchenyang666/server-manger.git`，主分支 `main`。
 - 开工先 `git pull --rebase origin main`，收工前提交并推送，避免两台主机历史分叉。
+- **仓库哈希算法为 SHA-256**（建远程仓库时选定）：需 Git >= 2.42。其他主机请用 `git clone` 获取，**不要手动 `git init`**；如确需 `git init`，必须加 `--object-format=sha256`，否则推送会报 `does not support this repository's hash algorithm`。
 - 前端图标统一用 `@lucide/vue`；`echarts` 为 6.x；`npm audit` 应保持 0 漏洞。
 
 ---
