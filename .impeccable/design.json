@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T23:44:00+08:00",
+  "title": "Design System: Service Host · Liquid Glass Telemetry Deck",
+  "extensions": {
+    "colorMeta": {
+      "cyan-pulse": {
+        "role": "primary",
+        "displayName": "Cyan Pulse",
+        "canonical": "#0EA5E9",
+        "tonalRamp": ["#082F49", "#0C4A6E", "#075985", "#0284C7", "#0EA5E9", "#38BDF8", "#7DD3FC", "#E0F2FE"]
+      },
+      "indigo-refract": {
+        "role": "secondary",
+        "displayName": "Indigo Refract",
+        "canonical": "#6366F1",
+        "tonalRamp": ["#1E1B4B", "#312E81", "#3730A3", "#4F46E5", "#6366F1", "#818CF8", "#A5B4FC", "#E0E7FF"]
+      },
+      "emerald-running": {
+        "role": "tertiary",
+        "displayName": "Emerald Running",
+        "canonical": "#10B981",
+        "tonalRamp": ["#064E3B", "#065F46", "#047857", "#059669", "#10B981", "#34D399", "#6EE7B7", "#D1FAE5"]
+      },
+      "obsidian-canvas": {
+        "role": "neutral",
+        "displayName": "Obsidian Canvas",
+        "canonical": "#0B1120",
+        "tonalRamp": ["#0B1120", "#0F172A", "#162033", "#1E293B", "#334155", "#64748B", "#94A3B8", "#E2E8F0"]
+      },
+      "glacier-canvas": {
+        "role": "neutral",
+        "displayName": "Glacier Canvas",
+        "canonical": "#F1F5F9",
+        "tonalRamp": ["#0F172A", "#334155", "#64748B", "#94A3B8", "#CBD5E1", "#E2E8F0", "#F1F5F9", "#FFFFFF"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display Metric", "purpose": "Top-level real-time aggregate throughput and hero telemetry counters." },
+      "headline": { "displayName": "View Headline", "purpose": "Primary workspace view titles." },
+      "title": { "displayName": "Card Title", "purpose": "Floating service card names and drawer section headers." },
+      "body": { "displayName": "Body UI", "purpose": "Form controls, descriptions, and diagnostic explanations." },
+      "label": { "displayName": "Compact Label", "purpose": "Status pills, table column headers, and metadata tags." },
+      "mono": { "displayName": "Telemetry Mono", "purpose": "Fixed ports (:25001), PIDs, routes, B/s rates, and console logs with tabular-nums." }
+    },
+    "shadows": [
+      {
+        "name": "card-light-glass",
+        "value": "inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 12px 28px -6px rgba(15, 23, 42, 0.07), 0 3px 8px -2px rgba(15, 23, 42, 0.04)",
+        "purpose": "Glacier Light floating Liquid Glass card elevation."
+      },
+      {
+        "name": "card-dark-glass",
+        "value": "inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 14px 34px -6px rgba(0, 0, 0, 0.45), 0 4px 12px -2px rgba(0, 0, 0, 0.28)",
+        "purpose": "Obsidian Dark floating Liquid Glass card elevation with top specular edge."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-liquid",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "200ms subtle hover lift (-2px) and slide-over sheet transitions."
+      }
+    ],
+    "breakpoints": [
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" },
+      { "name": "2xl", "value": "1440px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Action Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary action for registering or starting a managed service.",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg>注册新服务</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(180deg, #0EA5E9 0%, #0284C7 100%); color: #FFFFFF; padding: 8px 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.22); box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 4px 12px -2px rgba(2,132,199,0.35); font-size: 13.5px; font-weight: 500; cursor: pointer; transition: transform 0.18s cubic-bezier(0.22,1,0.36,1), box-shadow 0.18s ease; } .ds-btn-primary:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 6px 16px -2px rgba(14,165,233,0.45); } .ds-btn-primary:focus-visible { outline: 2px solid #38BDF8; outline-offset: 2px; }"
+    },
+    {
+      "name": "Liquid Glass Service Card",
+      "kind": "card",
+      "refersTo": "card-floating",
+      "description": "Floating macOS Liquid Glass card representing a managed heterogeneous service.",
+      "html": "<div class=\"ds-glass-card\"><div class=\"ds-row\"><span class=\"ds-title\">order-core-api</span><span class=\"ds-chip-run\"><i class=\"ds-dot\"></i>运行中</span></div><div class=\"ds-meta\">/svc/order/ · :25001 · PID 14820 (3 进程)</div></div>",
+      "css": ".ds-glass-card { background: rgba(255,255,255,0.78); backdrop-filter: blur(24px) saturate(180%); border-radius: 12px; border: 1px solid rgba(15,23,42,0.08); box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 12px 28px -6px rgba(15,23,42,0.07), 0 3px 8px -2px rgba(15,23,42,0.04); padding: 18px 20px; color: #0F172A; transition: transform 0.2s cubic-bezier(0.22,1,0.36,1), border-color 0.2s ease; } .ds-glass-card:hover { transform: translateY(-2px); border-color: rgba(2,132,199,0.24); } .ds-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; } .ds-title { font-weight: 600; font-size: 15px; } .ds-chip-run { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 9999px; font-size: 12px; font-weight: 500; background: rgba(16,185,129,0.12); color: #059669; } .ds-dot { width: 6px; height: 6px; border-radius: 50%; background: #10B981; } .ds-meta { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: #475569; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "macOS Terminal Log Header",
+      "kind": "custom",
+      "refersTo": "card-floating",
+      "description": "Ray.so inspired macOS window header reserved exclusively for live log streams and YAML descriptors.",
+      "html": "<div class=\"ds-term\"><div class=\"ds-term-bar\"><div class=\"ds-dots\"><span class=\"r\"></span><span class=\"y\"></span><span class=\"g\"></span></div><span class=\"ds-term-title\">order-core-api · stdout/stderr (Ring Buffer)</span></div><pre class=\"ds-term-body\">23:41:08.124 INFO  [main] Tomcat started on port 25001 (http)</pre></div>",
+      "css": ".ds-term { border-radius: 12px; overflow: hidden; background: rgba(15,23,42,0.92); border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 14px 34px -6px rgba(0,0,0,0.45); color: #E2E8F0; } .ds-term-bar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: rgba(30,41,59,0.75); border-bottom: 1px solid rgba(255,255,255,0.08); } .ds-dots { display: flex; gap: 8px; } .ds-dots span { width: 10px; height: 10px; border-radius: 50%; } .ds-dots .r { background: #ff5f56; } .ds-dots .y { background: #ffbd2e; } .ds-dots .g { background: #27c93f; } .ds-term-title { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #94A3B8; } .ds-term-body { margin: 0; padding: 14px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: #38BDF8; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Liquid Glass Telemetry Deck",
+    "overview": "服务宿主的视觉世界融合了 macOS 液态毛玻璃（Liquid Glass Vibrancy）的空间悬浮感与精密网络遥测仪表的冷静科技感。系统专为夜间值守排障（Obsidian Dark）与日间配置核对（Glacier Light）打造双套对等主题，通过 1px 微光折射切边与清透双层弥散柔影建立层次。",
+    "keyCharacteristics": [
+      "双套一等公民科技主题：Obsidian Dark 与 Glacier Light 共享语义化 CSS 变量，一键零闪烁切换。",
+      "macOS 液态毛玻璃材质：backdrop-filter: blur(24px) saturate(180%) 配合顶部 1px 内侧高光折射边。",
+      "仪表级数字稳定性：全部端口号、PID、实时速率、状态码严格使用 tabular-nums。",
+      "克制的窗口符号：macOS 三色控制圆点仅出现在实时控制台日志与服务描述符预览器上。"
+    ],
+    "rules": [
+      {
+        "name": "The Semantic Exclusivity Rule",
+        "body": "翠绿、琥珀、玫红三色被严格锁定在进程状态、健康心跳与异常告警上，严禁用于常规分类标签。",
+        "section": "colors"
+      },
+      {
+        "name": "The Dual-Theme Parity Rule",
+        "body": "任何界面元素严禁硬编码单一十六进制颜色，必须绑定双主题语义变量。",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Telemetry Rule",
+        "body": "所有展示实时速率、字节累计、端口号、PID、请求延迟与倒计时的节点必须声明 font-variant-numeric: tabular-nums。",
+        "section": "typography"
+      },
+      {
+        "name": "The Clean Diffuse Shadow Rule",
+        "body": "浅色模式下严禁使用不透明度高于 12% 的纯黑阴影；深色模式下严禁省略 1px 半透明亮色描边。",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do 在每一处端口号、PID、实时速率和延迟上应用等宽字体与 tabular-nums，确保秒级刷新稳如磐石。",
+      "Do 让浅色模式与深色模式各自拥有专门调校过的毛玻璃不透明度、描边透明度与阴影浓度。",
+      "Do 在网关代理流量与全机进程带宽并列展示时保留清晰的口径标签，并在样本缺失时渲染琥珀色采集中断横幅而非 0.0 B/s。",
+      "Do 仅在终端日志窗口与描述符代码卡片上使用 macOS 红黄绿三色圆点。"
+    ],
+    "donts": [
+      "Don't 在卡片内部再套一层带阴影和边框的子卡片（Nested Cards）。",
+      "Don't 使用渐变色文字、高饱和赛博朋克霓虹发光边框或单侧粗色条。",
+      "Don't 在标题上方堆砌无意义的英文装饰小眉标（Eyebrow/Kicker）。",
+      "Don't 用 Emoji 充当正式界面图标；统一使用 1.75px 线宽的 Lucide 矢量图标。"
+    ]
+  }
+}

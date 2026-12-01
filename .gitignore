@@ -1,0 +1,31 @@
+# Dependencies & Virtual Environments
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Build & Dist
+frontend/dist/
+dist/
+build/
+
+# Runtime Data & Logs (Host-local, never sync across machines)
+data/
+logs/
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# Local Environment & Editor
+.env
+.env.local
+.impeccable/config.local.json
+.impeccable/questions/
+.impeccable/mocks/
+.impeccable/review/
+.vscode/
+.idea/
+
+*.tsbuildinfo

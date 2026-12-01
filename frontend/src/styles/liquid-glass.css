@@ -1,0 +1,339 @@
+/* ==========================================================================
+ * Service Host · Liquid Glass Telemetry Deck
+ * Normative Dual-Theme Tokens (Glacier Light & Obsidian Dark)
+ * Aligned with DESIGN.md & pigzhu ui-taste (macOS Floating Card System)
+ * ========================================================================== */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Canvas & Ambient Refraction */
+  --bg-canvas: #f1f5f9;
+  --bg-orb-primary: rgba(14, 165, 233, 0.11);
+  --bg-orb-secondary: rgba(99, 102, 241, 0.08);
+  --bg-orb-emerald: rgba(16, 185, 129, 0.06);
+  --bg-dot-matrix: rgba(15, 23, 42, 0.045);
+
+  /* macOS Liquid Glass Surfaces */
+  --glass-blur: blur(24px) saturate(180%);
+  --sidebar-bg: rgba(255, 255, 255, 0.74);
+  --topbar-bg: rgba(255, 255, 255, 0.72);
+  --card-bg: rgba(255, 255, 255, 0.80);
+  --card-bg-hover: rgba(255, 255, 255, 0.90);
+  --drawer-bg: rgba(255, 255, 255, 0.88);
+  --surface-subtle: rgba(15, 23, 42, 0.038);
+  --surface-subtle-hover: rgba(15, 23, 42, 0.068);
+
+  /* Hairline Borders & Specular Rim */
+  --card-border: rgba(15, 23, 42, 0.08);
+  --card-border-hover: rgba(2, 132, 199, 0.26);
+  --divider-hairline: rgba(15, 23, 42, 0.065);
+  --specular-inset: inset 0 1px 0 0 rgba(255, 255, 255, 0.92);
+
+  /* Clean Multi-Layered Diffused Shadows (Tinted Slate, NO pure black) */
+  --card-shadow:
+    var(--specular-inset),
+    0 12px 28px -6px rgba(15, 23, 42, 0.07),
+    0 3px 8px -2px rgba(15, 23, 42, 0.04);
+  --card-shadow-hover:
+    var(--specular-inset),
+    0 16px 34px -6px rgba(15, 23, 42, 0.10),
+    0 6px 14px -3px rgba(2, 132, 199, 0.08);
+  --drawer-shadow:
+    inset 1px 0 0 0 rgba(255, 255, 255, 0.85),
+    -18px 0 44px -8px rgba(15, 23, 42, 0.12);
+
+  /* Typography Ink */
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --text-faint: #64748b;
+
+  /* Brand & Telemetry Accents */
+  --accent-primary: #0284c7;
+  --accent-primary-strong: #0369a1;
+  --accent-primary-soft: rgba(2, 132, 199, 0.10);
+  --accent-secondary: #4f46e5;
+  --accent-secondary-soft: rgba(79, 70, 229, 0.10);
+
+  /* Lifecycle Semantic Colors */
+  --state-running-fg: #047857;
+  --state-running-bg: rgba(16, 185, 129, 0.12);
+  --state-running-dot: #10b981;
+
+  --state-warn-fg: #b45309;
+  --state-warn-bg: rgba(245, 158, 11, 0.13);
+  --state-warn-dot: #f59e0b;
+
+  --state-fault-fg: #be123c;
+  --state-fault-bg: rgba(244, 63, 94, 0.11);
+  --state-fault-border: rgba(225, 29, 72, 0.26);
+  --state-fault-dot: #e11d48;
+
+  --state-stopped-fg: #475569;
+  --state-stopped-bg: rgba(100, 116, 139, 0.12);
+  --state-stopped-dot: #64748b;
+
+  /* Terminal Window Surface (Dark Ink Slate even in Light Mode for crisp log reading) */
+  --term-bg: rgba(15, 23, 42, 0.95);
+  --term-bar: rgba(30, 41, 59, 0.92);
+  --term-border: rgba(15, 23, 42, 0.16);
+  --term-text: #e2e8f0;
+  --term-muted: #94a3b8;
+
+  /* Radii & Motion */
+  --radius-card: 12px;
+  --radius-panel: 14px;
+  --radius-control: 8px;
+  --radius-xs: 6px;
+  --ease-liquid: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Canvas & Ambient Refraction */
+  --bg-canvas: #0b1120;
+  --bg-orb-primary: rgba(14, 165, 233, 0.15);
+  --bg-orb-secondary: rgba(99, 102, 241, 0.12);
+  --bg-orb-emerald: rgba(16, 185, 129, 0.08);
+  --bg-dot-matrix: rgba(255, 255, 255, 0.03);
+
+  /* macOS Liquid Glass Surfaces (Lifted ~6% from #0B1120) */
+  --sidebar-bg: rgba(18, 27, 46, 0.72);
+  --topbar-bg: rgba(18, 27, 46, 0.68);
+  --card-bg: rgba(22, 32, 51, 0.68);
+  --card-bg-hover: rgba(27, 39, 62, 0.78);
+  --drawer-bg: rgba(17, 25, 42, 0.86);
+  --surface-subtle: rgba(255, 255, 255, 0.045);
+  --surface-subtle-hover: rgba(255, 255, 255, 0.085);
+
+  /* Hairline Specular Borders */
+  --card-border: rgba(255, 255, 255, 0.10);
+  --card-border-hover: rgba(56, 189, 248, 0.30);
+  --divider-hairline: rgba(255, 255, 255, 0.075);
+  --specular-inset: inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+
+  /* Deep Ambient Diffused Shadows */
+  --card-shadow:
+    var(--specular-inset),
+    0 14px 34px -6px rgba(0, 0, 0, 0.45),
+    0 4px 12px -2px rgba(0, 0, 0, 0.28);
+  --card-shadow-hover:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
+    0 18px 40px -6px rgba(0, 0, 0, 0.55),
+    0 6px 16px -2px rgba(14, 165, 233, 0.14);
+  --drawer-shadow:
+    inset 1px 0 0 0 rgba(255, 255, 255, 0.12),
+    -20px 0 48px -6px rgba(0, 0, 0, 0.62);
+
+  /* Typography Frost */
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-faint: #64748b;
+
+  /* Brand & Telemetry Accents */
+  --accent-primary: #38bdf8;
+  --accent-primary-strong: #0ea5e9;
+  --accent-primary-soft: rgba(56, 189, 248, 0.13);
+  --accent-secondary: #818cf8;
+  --accent-secondary-soft: rgba(129, 140, 248, 0.14);
+
+  /* Lifecycle Semantic Colors */
+  --state-running-fg: #34d399;
+  --state-running-bg: rgba(16, 185, 129, 0.14);
+  --state-running-dot: #10b981;
+
+  --state-warn-fg: #fbbf24;
+  --state-warn-bg: rgba(245, 158, 11, 0.15);
+  --state-warn-dot: #f59e0b;
+
+  --state-fault-fg: #fb7185;
+  --state-fault-bg: rgba(244, 63, 94, 0.14);
+  --state-fault-border: rgba(244, 63, 94, 0.34);
+  --state-fault-dot: #f43f5e;
+
+  --state-stopped-fg: #94a3b8;
+  --state-stopped-bg: rgba(148, 163, 184, 0.12);
+  --state-stopped-dot: #64748b;
+
+  /* Terminal Window Surface */
+  --term-bg: rgba(9, 14, 26, 0.88);
+  --term-bar: rgba(22, 32, 51, 0.82);
+  --term-border: rgba(255, 255, 255, 0.11);
+  --term-text: #e2e8f0;
+  --term-muted: #94a3b8;
+}
+
+/* Base Reset & Browser Surface Theming */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: Inter, "PingFang SC", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 220ms var(--ease-liquid), color 220ms var(--ease-liquid);
+}
+
+::selection {
+  background: var(--accent-primary-soft);
+  color: var(--accent-primary);
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--divider-hairline);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-faint);
+}
+
+/* Telemetry Tabular Figures */
+.mono,
+code,
+pre,
+.tabular {
+  font-family: "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ambient Refractive Canvas Background */
+.liquid-stage {
+  position: relative;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(680px circle at 12% 8%, var(--bg-orb-primary), transparent 65%),
+    radial-gradient(620px circle at 88% 14%, var(--bg-orb-secondary), transparent 62%),
+    radial-gradient(540px circle at 64% 92%, var(--bg-orb-emerald), transparent 65%),
+    radial-gradient(var(--bg-dot-matrix) 1px, transparent 1px);
+  background-size: auto, auto, auto, 20px 20px;
+}
+
+/* macOS Liquid Glass Floating Card */
+.glass-card {
+  background: var(--card-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--card-shadow);
+  transition:
+    transform 200ms var(--ease-liquid),
+    border-color 200ms var(--ease-liquid),
+    box-shadow 200ms var(--ease-liquid),
+    background-color 200ms var(--ease-liquid);
+}
+
+.glass-card.interactive {
+  cursor: pointer;
+}
+
+.glass-card.interactive:hover {
+  background: var(--card-bg-hover);
+  border-color: var(--card-border-hover);
+  box-shadow: var(--card-shadow-hover);
+  transform: translateY(-2px);
+}
+
+.glass-card.fault-ring {
+  border-color: var(--state-fault-border);
+}
+
+/* macOS Traffic Light Window Dots (Strictly for Log Terminal & YAML Preview) */
+.macos-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.macos-dots span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.macos-dots .dot-close { background: #ff5f56; }
+.macos-dots .dot-min   { background: #ffbd2e; }
+.macos-dots .dot-max   { background: #27c93f; }
+
+/* Status Pills */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.status-pill .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.status-pill.running {
+  background: var(--state-running-bg);
+  color: var(--state-running-fg);
+}
+.status-pill.running .dot {
+  background: var(--state-running-dot);
+  box-shadow: 0 0 0 3px var(--state-running-bg);
+}
+
+.status-pill.starting,
+.status-pill.stopping,
+.status-pill.unverified {
+  background: var(--state-warn-bg);
+  color: var(--state-warn-fg);
+}
+.status-pill.starting .dot,
+.status-pill.stopping .dot,
+.status-pill.unverified .dot {
+  background: var(--state-warn-dot);
+}
+
+.status-pill.faulted {
+  background: var(--state-fault-bg);
+  color: var(--state-fault-fg);
+}
+.status-pill.faulted .dot {
+  background: var(--state-fault-dot);
+}
+
+.status-pill.stopped {
+  background: var(--state-stopped-bg);
+  color: var(--state-stopped-fg);
+}
+.status-pill.stopped .dot {
+  background: var(--state-stopped-dot);
+}

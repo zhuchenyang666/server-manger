@@ -1,0 +1,1448 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>服务宿主 · Service Host — 双主题液态毛玻璃 UI 初稿</title>
+  <link rel="stylesheet" href="./src/styles/liquid-glass.css" />
+  <style>
+    /* Layout Architecture */
+    .app-frame {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 16px;
+      padding: 14px 16px;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Ambient Glowing Blobs behind Frosted Glass */
+    .ambient-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(72px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .orb-1 {
+      width: 440px; height: 440px;
+      top: -110px; left: 160px;
+      background: var(--bg-orb-primary);
+    }
+    .orb-2 {
+      width: 400px; height: 400px;
+      top: 120px; right: -90px;
+      background: var(--bg-orb-secondary);
+    }
+    .orb-3 {
+      width: 360px; height: 360px;
+      bottom: -80px; left: 42%;
+      background: var(--bg-orb-emerald);
+    }
+
+    /* Floating Sidebar Dock */
+    .sidebar {
+      position: sticky;
+      top: 14px;
+      height: calc(100vh - 28px);
+      z-index: 2;
+      background: var(--sidebar-bg);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 2px 6px 16px;
+      border-bottom: 1px solid var(--divider-hairline);
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, rgba(14, 165, 233, 0.22), rgba(99, 102, 241, 0.16));
+      border: 1px solid var(--card-border-hover);
+      color: var(--accent-primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 15.5px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .brand-host {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .nav-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 14px;
+      flex: 1;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-control);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 180ms var(--ease-liquid);
+    }
+
+    .nav-btn-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .nav-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+    }
+
+    .nav-btn.active {
+      background: var(--accent-primary-soft);
+      color: var(--accent-primary);
+      border-color: var(--card-border-hover);
+      font-weight: 600;
+    }
+
+    .nav-count {
+      font-size: 11.5px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+    }
+
+    .nav-btn.active .nav-count {
+      background: rgba(14, 165, 233, 0.18);
+      color: var(--accent-primary);
+    }
+
+    .host-health-box {
+      padding-top: 14px;
+      border-top: 1px solid var(--divider-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .health-kv {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-muted);
+    }
+
+    .pool-bar {
+      height: 5px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      overflow: hidden;
+    }
+
+    .pool-fill {
+      width: 14%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0ea5e9, #6366f1);
+    }
+
+    /* Main Workspace */
+    .main-area {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 13px 20px;
+      background: var(--topbar-bg);
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .page-desc {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .search-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: var(--radius-control);
+      background: var(--surface-subtle);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      min-width: 196px;
+    }
+
+    .kbd-hint {
+      margin-left: auto;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--card-border);
+      font-size: 11px;
+      color: var(--text-faint);
+    }
+
+    .seg-control {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: var(--radius-control);
+      background: var(--surface-subtle);
+      border: 1px solid var(--card-border);
+      gap: 2px;
+    }
+
+    .seg-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: var(--radius-xs);
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: all 160ms ease;
+    }
+
+    .seg-btn.active {
+      background: var(--card-bg-hover);
+      color: var(--text-primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.10);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: var(--radius-control);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 4px 12px -2px rgba(2, 132, 199, 0.38);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .btn-subtle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: var(--radius-xs);
+      border: 1px solid var(--card-border);
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .btn-subtle:hover {
+      background: var(--surface-subtle-hover);
+      border-color: var(--card-border-hover);
+    }
+
+    .btn-subtle.danger {
+      color: var(--state-fault-fg);
+    }
+
+    /* Fault Isolation Alert Strip */
+    .alert-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 9px 15px;
+      border-radius: var(--radius-card);
+      background: var(--state-fault-bg);
+      border: 1px solid var(--state-fault-border);
+      backdrop-filter: var(--glass-blur);
+      font-size: 12.5px;
+    }
+
+    .alert-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-primary);
+      min-width: 0;
+    }
+
+    .alert-tag {
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(244, 63, 94, 0.18);
+      color: var(--state-fault-fg);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* 4-Column Telemetry Strip */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-tile {
+      padding: 13px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 5px;
+    }
+
+    .kpi-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .kpi-num {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+
+    .kpi-sub {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-faint);
+      padding-top: 5px;
+      border-top: 1px solid var(--divider-hairline);
+      white-space: nowrap;
+    }
+
+    /* 7:5 Overview Telemetry Deck */
+    .overview-deck {
+      display: grid;
+      grid-template-columns: 1.36fr 1fr;
+      gap: 12px;
+    }
+
+    .panel-pad {
+      padding: 14px 18px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .panel-hint {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .legend-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 3px;
+      border-radius: 99px;
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 174px;
+      width: 100%;
+    }
+
+    .bypass-callout {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 6px;
+      padding: 7px 11px;
+      border-radius: var(--radius-control);
+      background: var(--surface-subtle);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Process Bandwidth Compact List */
+    .radar-mini-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .radar-item {
+      padding: 9px 0;
+      border-top: 1px solid var(--divider-hairline);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 114px;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .radar-item:first-child {
+      border-top: none;
+      padding-top: 2px;
+    }
+
+    .proc-title-line {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .attr-tag {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .attr-tag.managed {
+      background: var(--accent-primary-soft);
+      color: var(--accent-primary);
+    }
+
+    .attr-tag.unmanaged {
+      background: var(--state-warn-bg);
+      color: var(--state-warn-fg);
+    }
+
+    .attr-tag.proxy {
+      background: var(--accent-secondary-soft);
+      color: var(--accent-secondary);
+    }
+
+    .vel-bar-track {
+      height: 4px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      margin-top: 5px;
+      overflow: hidden;
+    }
+
+    .vel-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0ea5e9, #6366f1);
+    }
+
+    .vel-bar-fill.warn {
+      background: linear-gradient(90deg, #f59e0b, #f43f5e);
+    }
+
+    /* Heterogeneous Services Grid */
+    .section-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .svc-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .svc-grid-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .svc-card {
+      padding: 13px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 9px;
+    }
+
+    .svc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .runtime-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .runtime-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--card-border);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .svc-name {
+      font-size: 14.5px;
+      font-weight: 600;
+      margin-top: 3px;
+    }
+
+    .svc-cn {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .route-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 10px;
+      border-radius: var(--radius-control);
+      background: var(--surface-subtle);
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .svc-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--divider-hairline);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    /* Slide-over Liquid Glass Detail & Log Sheet */
+    .services-layout.with-drawer {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 530px;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .inspector-sheet {
+      background: var(--drawer-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-panel);
+      box-shadow: var(--card-shadow);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-control);
+      background: var(--surface-subtle);
+      font-size: 12px;
+    }
+
+    .kv-label {
+      color: var(--text-muted);
+      font-size: 11.5px;
+    }
+
+    .kv-val {
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .tree-box {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+      padding: 9px 12px;
+      border-radius: var(--radius-control);
+      background: var(--surface-subtle);
+    }
+
+    /* macOS Terminal Card */
+    .macos-terminal {
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      background: var(--term-bg);
+      border: 1px solid var(--term-border);
+      box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.35);
+    }
+
+    .macos-term-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 13px;
+      background: var(--term-bar);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--term-muted);
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+
+    .macos-term-body {
+      padding: 11px 13px;
+      font-size: 11.5px;
+      line-height: 1.6;
+      color: var(--term-text);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .log-line {
+      display: grid;
+      grid-template-columns: 78px 42px minmax(0, 1fr);
+      gap: 8px;
+      align-items: baseline;
+      word-break: break-word;
+    }
+
+    .t-dim { color: #64748b; }
+    .t-info { color: #38bdf8; font-weight: 600; }
+    .t-warn { color: #fbbf24; font-weight: 600; }
+    .t-err  { color: #fb7185; font-weight: 600; }
+
+    /* Full Radar Table */
+    .radar-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .radar-table th {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--divider-hairline);
+    }
+
+    .radar-table td {
+      padding: 12px;
+      border-bottom: 1px solid var(--divider-hairline);
+      vertical-align: middle;
+    }
+
+    .radar-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .sample-gap-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      border-radius: var(--radius-card);
+      background: var(--state-warn-bg);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: var(--state-warn-fg);
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    .sample-gap-banner.visible {
+      display: flex;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body class="liquid-stage">
+  <div class="ambient-orb orb-1"></div>
+  <div class="ambient-orb orb-2"></div>
+  <div class="ambient-orb orb-3"></div>
+
+  <div class="app-frame">
+    <!-- Floating macOS Liquid Glass Sidebar Dock -->
+    <aside class="glass-card sidebar">
+      <div>
+        <div class="brand-row">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="3" width="20" height="7" rx="2"></rect>
+              <rect x="2" y="14" width="20" height="7" rx="2"></rect>
+              <line x1="6" y1="6.5" x2="6.01" y2="6.5"></line>
+              <line x1="6" y1="17.5" x2="6.01" y2="17.5"></line>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name">服务宿主</div>
+            <div class="brand-host mono">WIN-PROD-01 · :80/:443</div>
+          </div>
+        </div>
+
+        <nav class="nav-stack" aria-label="主导航">
+          <button class="nav-btn active" data-nav="overview" onclick="switchView('overview')">
+            <span class="nav-btn-left">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+              全局态势总览
+            </span>
+          </button>
+
+          <button class="nav-btn" data-nav="services" onclick="switchView('services')">
+            <span class="nav-btn-left">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+              异构服务编排
+            </span>
+            <span class="nav-count mono">7</span>
+          </button>
+
+          <button class="nav-btn" data-nav="radar" onclick="switchView('radar')">
+            <span class="nav-btn-left">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              全机进程带宽雷达
+            </span>
+            <span class="nav-count mono">Top</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="host-health-box">
+        <div class="health-kv">
+          <span>带宽采集器 (ETW)</span>
+          <span class="status-pill running" style="padding:2px 8px;font-size:11px;"><i class="dot"></i>1s 实时</span>
+        </div>
+        <div class="health-kv">
+          <span>端口池 (25000–25999)</span>
+          <span class="mono">7 / 1,000</span>
+        </div>
+        <div class="pool-bar"><div class="pool-fill"></div></div>
+        <div class="health-kv" style="padding-top:4px;">
+          <span>管理控制面鉴权</span>
+          <span class="mono">内网受控已锁定</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Workspace -->
+    <main class="main-area">
+      <!-- Top Bar -->
+      <header class="glass-card topbar">
+        <div>
+          <h1 class="page-title" id="pageTitle">全局态势总览</h1>
+          <p class="page-desc" id="pageDesc">统一纳管异构进程树与反向代理入口 · 网关业务流量与全机跨网带宽独立观测</p>
+        </div>
+
+        <div class="topbar-controls">
+          <div class="search-pill">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>搜索服务、路由、端口或 PID…</span>
+            <span class="kbd-hint mono">Ctrl K</span>
+          </div>
+
+          <div class="seg-control" role="group" aria-label="双主题切换">
+            <button class="seg-btn active" id="btnDark" onclick="setTheme('dark')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              曜石暗色
+            </button>
+            <button class="seg-btn" id="btnLight" onclick="setTheme('light')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+              冰川浅色
+            </button>
+          </div>
+
+          <button class="btn-primary" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            注册新服务
+          </button>
+        </div>
+      </header>
+
+      <!-- ==================== VIEW 1: OVERVIEW ==================== -->
+      <div id="view-overview" style="display:flex;flex-direction:column;gap:11px;">
+        <!-- Fault Isolation Banner -->
+        <div class="alert-strip">
+          <div class="alert-left">
+            <span class="alert-tag">故障自动熔断</span>
+            <span>
+              <strong>report-exporter</strong> (Go EXE) 异常退出 <code class="mono">ExitCode=137</code> · 外部路由 <code class="mono">/svc/report/</code> 已撤下转发并返回 <code class="mono">HTTP 503</code>，固定端口 <code class="mono">:25003</code> 已保留锁定。
+            </span>
+          </div>
+          <div style="display:flex;gap:8px;flex-shrink:0;">
+            <button class="btn-subtle" onclick="switchView('services', true)">查看崩溃现场日志</button>
+            <button class="btn-subtle">重新启动</button>
+          </div>
+        </div>
+
+        <!-- 4 Floating KPI Cards -->
+        <section class="kpi-row">
+          <article class="glass-card kpi-tile">
+            <div class="kpi-head">
+              <span>受管服务健康态</span>
+              <span class="status-pill running"><i class="dot"></i>5 运行中</span>
+            </div>
+            <div class="kpi-num mono">5 <span style="font-size:14px;color:var(--text-muted);font-weight:500;">/ 7 实例</span></div>
+            <div class="kpi-sub">
+              <span>1 故障 · 1 已停止</span>
+              <span class="mono">Job Object 整树</span>
+            </div>
+          </article>
+
+          <article class="glass-card kpi-tile">
+            <div class="kpi-head">
+              <span>全机跨主机实时带宽</span>
+              <span class="attr-tag managed">含直连进程</span>
+            </div>
+            <div class="kpi-num mono" style="color:var(--accent-primary);">↓ 64.8 MB/s</div>
+            <div class="kpi-sub mono">
+              <span>↑ 18.4 MB/s 外发</span>
+              <span>回环 24.1 MB/s</span>
+            </div>
+          </article>
+
+          <article class="glass-card kpi-tile">
+            <div class="kpi-head">
+              <span>网关反向代理吞吐</span>
+              <span class="mono" style="color:var(--text-muted);">:80 / :443</span>
+            </div>
+            <div class="kpi-num mono">↓ 12.2 MB/s</div>
+            <div class="kpi-sub mono">
+              <span>1,428 req/s (16ms)</span>
+              <span>404: 3 · 503: 12</span>
+            </div>
+          </article>
+
+          <article class="glass-card kpi-tile">
+            <div class="kpi-head">
+              <span>内部固定端口池</span>
+              <span class="mono" style="color:var(--text-muted);">终身绑定</span>
+            </div>
+            <div class="kpi-num mono">7 <span style="font-size:14px;color:var(--text-muted);font-weight:500;">/ 1,000</span></div>
+            <div class="kpi-sub mono">
+              <span>25000–25999</span>
+              <span>抢占冲突: 0</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- 7:5 Dual-Plane Chart + Top Process Radar -->
+        <section class="overview-deck">
+          <!-- Left: Dual-Plane Telemetry Pulse Chart -->
+          <article class="glass-card panel-pad">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">双维实时流量脉冲对照（60 秒滑动窗口）</h2>
+                <p class="panel-hint">两类口径独立采集不相加：当全机曲线大幅高于网关曲线时，表明存在进程绕过代理直连传输</p>
+              </div>
+              <div class="legend-group">
+                <span class="legend-item"><i class="legend-swatch" style="background:#6366f1;"></i>全机跨网总下行</span>
+                <span class="legend-item"><i class="legend-swatch" style="background:#0ea5e9;"></i>网关业务转发</span>
+              </div>
+            </div>
+
+            <div class="chart-wrap">
+              <svg viewBox="0 0 640 195" width="100%" height="100%" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="gradHost" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#6366f1" stop-opacity="0.34"/>
+                    <stop offset="100%" stop-color="#6366f1" stop-opacity="0.01"/>
+                  </linearGradient>
+                  <linearGradient id="gradProxy" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.36"/>
+                    <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.02"/>
+                  </linearGradient>
+                </defs>
+                <!-- Subtle Grid Lines -->
+                <g stroke="currentColor" stroke-opacity="0.08" stroke-dasharray="3 4">
+                  <line x1="42" y1="24" x2="628" y2="24"/>
+                  <line x1="42" y1="68" x2="628" y2="68"/>
+                  <line x1="42" y1="112" x2="628" y2="112"/>
+                  <line x1="42" y1="156" x2="628" y2="156"/>
+                </g>
+                <!-- Y-Axis Labels -->
+                <g fill="currentColor" fill-opacity="0.48" font-family="JetBrains Mono, monospace" font-size="10.5">
+                  <text x="2" y="28">80 MB</text>
+                  <text x="2" y="72">50 MB</text>
+                  <text x="2" y="116">25 MB</text>
+                  <text x="8" y="160">0 MB</text>
+                  <text x="44" y="184">-60s</text>
+                  <text x="230" y="184">-40s</text>
+                  <text x="418" y="184">-20s (直连突增捕获)</text>
+                  <text x="596" y="184">实时</text>
+                </g>
+                <!-- Whole-Machine Cross-Host Bandwidth Curve (Spikes when subprocess downloads directly) -->
+                <path d="M42,136 C105,134 150,130 215,128 C280,126 320,122 365,78 C410,36 455,44 515,38 C565,33 598,42 628,40 L628,158 L42,158 Z" fill="url(#gradHost)"/>
+                <path d="M42,136 C105,134 150,130 215,128 C280,126 320,122 365,78 C410,36 455,44 515,38 C565,33 598,42 628,40" fill="none" stroke="#6366f1" stroke-width="2.4"/>
+
+                <!-- Gateway Reverse Proxy Curve (Steady business HTTP traffic) -->
+                <path d="M42,142 C110,140 175,138 245,139 C315,140 385,134 455,135 C525,136 580,133 628,134 L628,158 L42,158 Z" fill="url(#gradProxy)"/>
+                <path d="M42,142 C110,140 175,138 245,139 C315,140 385,134 455,135 C525,136 580,133 628,134" fill="none" stroke="#0ea5e9" stroke-width="2.4"/>
+
+                <!-- Spike Callout Marker -->
+                <line x1="515" y1="38" x2="515" y2="135" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="3 3"/>
+                <circle cx="515" cy="38" r="4.5" fill="#6366f1" stroke="#ffffff" stroke-width="1.5"/>
+                <circle cx="628" cy="134" r="4" fill="#0ea5e9" stroke="#ffffff" stroke-width="1.5"/>
+              </svg>
+            </div>
+
+            <div class="bypass-callout">
+              <span><strong>实时诊断结论：</strong>全机跨网下行高出网关代理 <code class="mono">+52.6 MB/s</code>，定位为 <code class="mono">python-etl-sync</code> 派生的子进程直连拉取对象存储分片。</span>
+              <button class="btn-subtle" onclick="switchView('radar')">下钻进程雷达 →</button>
+            </div>
+          </article>
+
+          <!-- Right: Whole-Machine Process Bandwidth Top 4 -->
+          <article class="glass-card panel-pad">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">全机进程带宽排行（跨主机 Top 4）</h2>
+                <p class="panel-hint">覆盖受管进程树、宿主代理及未纳管野进程</p>
+              </div>
+              <button class="btn-subtle" onclick="switchView('radar')">全部进程</button>
+            </div>
+
+            <div class="radar-mini-list">
+              <div class="radar-item">
+                <div>
+                  <div class="proc-title-line">
+                    <span class="mono">data-sync-worker.exe</span>
+                    <span class="attr-tag managed">python-etl-sync 子进程</span>
+                  </div>
+                  <div class="mono" style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">PID 19408 · 绕过网关直连拉取远端分片</div>
+                  <div class="vel-bar-track"><div class="vel-bar-fill" style="width:86%;"></div></div>
+                </div>
+                <div class="mono" style="text-align:right;font-size:12.5px;">
+                  <div style="font-weight:600;color:var(--accent-primary);">↓ 49.2 MB/s</div>
+                  <div style="color:var(--text-muted);font-size:11.5px;">↑ 1.4 MB/s</div>
+                </div>
+              </div>
+
+              <div class="radar-item">
+                <div>
+                  <div class="proc-title-line">
+                    <span class="mono">service-host.exe</span>
+                    <span class="attr-tag proxy">宿主反代数据面</span>
+                  </div>
+                  <div class="mono" style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">PID 4100 · 统一对外业务响应转发</div>
+                  <div class="vel-bar-track"><div class="vel-bar-fill" style="width:28%;"></div></div>
+                </div>
+                <div class="mono" style="text-align:right;font-size:12.5px;">
+                  <div style="font-weight:600;">↓ 3.4 MB/s</div>
+                  <div style="color:var(--text-muted);font-size:11.5px;">↑ 12.2 MB/s</div>
+                </div>
+              </div>
+
+              <div class="radar-item">
+                <div>
+                  <div class="proc-title-line">
+                    <span class="mono">backup_uploader.exe</span>
+                    <span class="attr-tag unmanaged">未纳管外部进程</span>
+                  </div>
+                  <div class="mono" style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">PID 8812 · 非宿主登记程序持续外发</div>
+                  <div class="vel-bar-track"><div class="vel-bar-fill warn" style="width:24%;"></div></div>
+                </div>
+                <div class="mono" style="text-align:right;font-size:12.5px;">
+                  <div style="font-weight:600;color:var(--state-warn-fg);">↑ 11.6 MB/s</div>
+                  <div style="color:var(--text-muted);font-size:11.5px;">↓ 120 KB/s</div>
+                </div>
+              </div>
+
+              <div class="radar-item">
+                <div>
+                  <div class="proc-title-line">
+                    <span class="mono">java.exe</span>
+                    <span class="attr-tag managed">order-core-api</span>
+                  </div>
+                  <div class="mono" style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">PID 14820 · 远端数据库与支付回调通信</div>
+                  <div class="vel-bar-track"><div class="vel-bar-fill" style="width:14%;"></div></div>
+                </div>
+                <div class="mono" style="text-align:right;font-size:12.5px;">
+                  <div style="font-weight:600;">↓ 2.2 MB/s</div>
+                  <div style="color:var(--text-muted);font-size:11.5px;">↑ 1.8 MB/s</div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Core Managed Heterogeneous Services Preview -->
+        <section>
+          <div class="section-bar">
+            <h2 class="panel-title">核心受管异构服务（点击查看进程树与实时日志）</h2>
+            <button class="btn-subtle" onclick="switchView('services', true)">打开服务编排与日志抽屉 →</button>
+          </div>
+
+          <div class="svc-grid-3">
+            <!-- Card 1 -->
+            <article class="glass-card interactive svc-card" onclick="switchView('services', true)">
+              <div class="svc-header">
+                <div>
+                  <span class="runtime-badge mono">Spring Boot · JAR</span>
+                  <div class="svc-name">order-core-api</div>
+                  <div class="svc-cn">订单交易核心服务 · PID 14820 (2 节点)</div>
+                </div>
+                <span class="status-pill running"><i class="dot"></i>运行中</span>
+              </div>
+              <div class="route-strip mono">
+                <span>入口 /svc/order/</span>
+                <span>端口 :25001</span>
+              </div>
+              <div class="svc-footer">
+                <span class="mono" style="color:var(--text-muted);">代理 ↓ 2.1 MB/s · ↑ 8.4 MB/s</span>
+                <div style="display:flex;gap:6px;">
+                  <span class="btn-subtle">日志</span>
+                  <span class="btn-subtle danger">停止</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 2 -->
+            <article class="glass-card interactive svc-card" onclick="switchView('services', true)">
+              <div class="svc-header">
+                <div>
+                  <span class="runtime-badge mono">Python · EXE</span>
+                  <div class="svc-name">python-etl-sync</div>
+                  <div class="svc-cn">异构数据归集引擎 · PID 19360 (4 节点)</div>
+                </div>
+                <span class="status-pill running"><i class="dot"></i>运行中</span>
+              </div>
+              <div class="route-strip mono">
+                <span>入口 /svc/etl/</span>
+                <span>端口 :25002</span>
+              </div>
+              <div class="svc-footer">
+                <span class="mono" style="color:var(--accent-primary);">全树跨网 ↓ 49.5 MB/s</span>
+                <div style="display:flex;gap:6px;">
+                  <span class="btn-subtle">进程树</span>
+                  <span class="btn-subtle danger">停止</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 3: Faulted -->
+            <article class="glass-card interactive fault-ring svc-card" onclick="switchView('services', true)">
+              <div class="svc-header">
+                <div>
+                  <span class="runtime-badge mono">Go Native · EXE</span>
+                  <div class="svc-name">report-exporter</div>
+                  <div class="svc-cn">财务报表签章服务 · 入口已熔断 503</div>
+                </div>
+                <span class="status-pill faulted"><i class="dot"></i>故障</span>
+              </div>
+              <div class="route-strip mono">
+                <span>入口 /svc/report/</span>
+                <span>保留端口 :25003</span>
+              </div>
+              <div class="svc-footer">
+                <span style="color:var(--state-fault-fg);">ExitCode 137 · 残留日志可查</span>
+                <div style="display:flex;gap:6px;">
+                  <span class="btn-subtle">排查日志</span>
+                  <span class="btn-subtle">重启</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <!-- ==================== VIEW 2: SERVICES + LOG DRAWER ==================== -->
+      <div id="view-services" class="hidden">
+        <div class="services-layout with-drawer" id="servicesLayout">
+          <div style="display:flex;flex-direction:column;gap:10px;min-width:0;">
+            <div class="glass-card" style="padding:9px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;">
+              <div class="seg-control">
+                <button class="seg-btn active">全部 (7)</button>
+                <button class="seg-btn">运行中 (5)</button>
+                <button class="seg-btn">故障 (1)</button>
+                <button class="seg-btn">已停止 (1)</button>
+              </div>
+              <span class="mono" style="font-size:11.5px;color:var(--text-muted);white-space:nowrap;">宽限期 10s → Job Object 整树回收</span>
+            </div>
+
+            <div class="svc-grid-stack">
+              <article class="glass-card interactive svc-card">
+                <div class="svc-header">
+                  <div>
+                    <span class="runtime-badge mono">Spring Boot · JAR</span>
+                    <div class="svc-name">order-core-api <span class="svc-cn">· 订单交易核心服务 (StripPrefix: 开启)</span></div>
+                  </div>
+                  <span class="status-pill running"><i class="dot"></i>运行中</span>
+                </div>
+                <div class="route-strip mono"><span>/svc/order/ → 127.0.0.1:25001</span><span>842 req/s · P95 14ms</span></div>
+                <div class="svc-footer">
+                  <span class="mono" style="color:var(--text-muted);">PID 14820 · Job Object 2 节点 · 代理 ↓ 2.1 MB/s</span>
+                  <div style="display:flex;gap:6px;"><button class="btn-subtle">查看日志</button><button class="btn-subtle">重启</button><button class="btn-subtle danger">优雅停止</button></div>
+                </div>
+              </article>
+
+              <article class="glass-card interactive fault-ring svc-card" style="border-width:1.5px;">
+                <div class="svc-header">
+                  <div>
+                    <span class="runtime-badge mono">Go Native · EXE</span>
+                    <div class="svc-name">report-exporter <span class="svc-cn">· 财务报表签章服务 (当前右侧抽屉检视中)</span></div>
+                  </div>
+                  <span class="status-pill faulted"><i class="dot"></i>故障已隔离</span>
+                </div>
+                <div class="route-strip mono"><span>/svc/report/ → HTTP 503 已熔断拦截</span><span>固定端口 :25003 已保留</span></div>
+                <div class="svc-footer">
+                  <span style="color:var(--state-fault-fg);">23:38:19 意外退出 (ExitCode 137) · 无孤儿进程残留</span>
+                  <div style="display:flex;gap:6px;"><button class="btn-primary" style="padding:5px 12px;font-size:12px;">重新启动</button><button class="btn-subtle danger">安全卸载</button></div>
+                </div>
+              </article>
+
+              <article class="glass-card interactive svc-card">
+                <div class="svc-header">
+                  <div>
+                    <span class="runtime-badge mono">Python · EXE</span>
+                    <div class="svc-name">python-etl-sync <span class="svc-cn">· 异构数据归集引擎 (派生 3 子进程活跃)</span></div>
+                  </div>
+                  <span class="status-pill running"><i class="dot"></i>运行中</span>
+                </div>
+                <div class="route-strip mono"><span>/svc/etl/ → 127.0.0.1:25002</span><span>64 req/s · P95 28ms</span></div>
+                <div class="svc-footer">
+                  <span class="mono" style="color:var(--accent-primary);">整树跨主机直连带宽 ↓ 49.5 MB/s</span>
+                  <div style="display:flex;gap:6px;"><button class="btn-subtle">进程树</button><button class="btn-subtle danger">优雅停止</button></div>
+                </div>
+              </article>
+
+              <article class="glass-card interactive svc-card">
+                <div class="svc-header">
+                  <div>
+                    <span class="runtime-badge mono">Node.js · SSR</span>
+                    <div class="svc-name">portal-docs-web <span class="svc-cn">· 内部接口文档门户 (人工停机维护)</span></div>
+                  </div>
+                  <span class="status-pill stopped"><i class="dot"></i>已停止</span>
+                </div>
+                <div class="route-strip mono"><span>docs.corp.internal → HTTP 503 停机</span><span>固定端口 :25004 已保留</span></div>
+                <div class="svc-footer">
+                  <span class="mono" style="color:var(--text-muted);">无存活实例 · 卸载仅释放端口不删业务文件</span>
+                  <div style="display:flex;gap:6px;"><button class="btn-subtle">启动服务</button><button class="btn-subtle danger">卸载登记</button></div>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Slide-over Liquid Glass Service Detail & macOS Terminal Log Drawer -->
+          <aside class="inspector-sheet" aria-label="服务详情与实时日志抽屉">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span style="font-size:16px;font-weight:600;">report-exporter</span>
+                  <span class="status-pill faulted"><i class="dot"></i>故障</span>
+                </div>
+                <div class="mono" style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">schema: v1 · workdir: ./apps/report-exporter</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-shrink:0;">
+                <button class="btn-primary" style="padding:5px 11px;font-size:12px;">立即重启</button>
+                <button class="btn-subtle">编辑配置</button>
+              </div>
+            </div>
+
+            <div class="kv-grid">
+              <div>
+                <div class="kv-label">对外统一路由入口</div>
+                <div class="kv-val mono">/svc/report/ (503 拦截)</div>
+              </div>
+              <div>
+                <div class="kv-label">终身绑定内部端口</div>
+                <div class="kv-val mono">127.0.0.1:25003</div>
+              </div>
+              <div>
+                <div class="kv-label">端口注入契约</div>
+                <div class="kv-val mono">-addr 127.0.0.1:${PORT}</div>
+              </div>
+              <div>
+                <div class="kv-label">最近状态变更</div>
+                <div class="kv-val mono">23:38:19 · Exit 137</div>
+              </div>
+            </div>
+
+            <div class="tree-box">
+              <div style="display:flex;justify-content:space-between;font-weight:600;">
+                <span>受管进程树快照（Windows Job Object）</span>
+                <span class="mono" style="color:var(--state-running-fg);">残留子进程: 0</span>
+              </div>
+              <div class="mono" style="color:var(--text-muted);">└─ report_exporter.exe (PID 21044 已退出，端口 :25003 未被抢占)</div>
+            </div>
+
+            <!-- Signature macOS Terminal Log Window (Ray.so aesthetic) -->
+            <div class="macos-terminal">
+              <div class="macos-term-head">
+                <div class="macos-dots" aria-hidden="true">
+                  <span class="dot-close"></span>
+                  <span class="dot-min"></span>
+                  <span class="dot-max"></span>
+                </div>
+                <span class="mono">stdout/stderr · 环形缓冲</span>
+                <span class="mono" style="color:#38bdf8;">Tail: 现场锁定</span>
+              </div>
+              <div class="macos-term-body mono">
+                <div class="log-line"><span class="t-dim">23:38:12.04</span><span class="t-info">INFO</span><span>Bound internal loopback 127.0.0.1:25003</span></div>
+                <div class="log-line"><span class="t-dim">23:38:15.49</span><span class="t-info">INFO</span><span>Job #8941 started: Q4 ledger PDF stamp (412p)</span></div>
+                <div class="log-line"><span class="t-dim">23:38:17.84</span><span class="t-warn">WARN</span><span>Heap spike: 984 MB / 1024 MB watermark</span></div>
+                <div class="log-line"><span class="t-dim">23:38:18.95</span><span class="t-err">ERROR</span><span>fatal: out of memory during glyph rasterize</span></div>
+                <div class="log-line"><span class="t-dim">23:38:19.01</span><span class="t-err">HOST</span><span>Instance exited (137); route /svc/report/ → 503</span></div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- ==================== VIEW 3: PROCESS BANDWIDTH RADAR ==================== -->
+      <div id="view-radar" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="glass-card" style="padding:12px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="seg-control">
+              <button class="seg-btn active">跨主机外网流量 (默认)</button>
+              <button class="seg-btn">本机回环流量 (24.1 MB/s)</button>
+            </div>
+            <div class="seg-control">
+              <button class="seg-btn active">全部活跃进程</button>
+              <button class="seg-btn">受管服务进程树</button>
+              <button class="seg-btn">未纳管外部进程 (1)</button>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="mono" style="font-size:12px;color:var(--text-muted);">采样窗口：1.0s 增量字节 / 实际秒数</span>
+            <button class="btn-subtle" onclick="document.getElementById('gapBanner').classList.toggle('visible')">切换缺样告警预览</button>
+          </div>
+        </div>
+
+        <!-- Honest Sample-Missing Banner -->
+        <div id="gapBanner" class="sample-gap-banner">
+          <span><strong>带宽样本缺失提示：</strong>ETW 网络内核会话在 23:41:52 发生 2 秒中断，当前保留最近成功采样（23:41:50），绝不将缺失区间计为 0 B/s。</span>
+          <span class="mono">正在重连采集器…</span>
+        </div>
+
+        <article class="glass-card panel-pad">
+          <table class="radar-table">
+            <thead>
+              <tr>
+                <th>进程映像名 / 实例标识</th>
+                <th>PID</th>
+                <th>归属受管服务</th>
+                <th>当前下行接收 (入本机)</th>
+                <th>当前上行发送 (出本机)</th>
+                <th>会话累计跨网流量</th>
+                <th>排障动作</th>
+              </tr>
+            </thead>
+            <tbody class="mono">
+              <tr>
+                <td>
+                  <div style="font-weight:600;color:var(--text-primary);">├─ data-sync-worker.exe</div>
+                  <div style="font-size:11.5px;color:var(--text-muted);font-family:Inter,sans-serif;">绕过宿主代理直连远端 S3 节点拉取分片</div>
+                </td>
+                <td>19408</td>
+                <td><span class="attr-tag managed">python-etl-sync (:25002)</span></td>
+                <td>
+                  <div style="color:var(--accent-primary);font-weight:600;">↓ 49.2 MB/s</div>
+                  <div class="vel-bar-track" style="width:130px;"><div class="vel-bar-fill" style="width:88%;"></div></div>
+                </td>
+                <td>↑ 1.4 MB/s</td>
+                <td>14.8 GB</td>
+                <td><button class="btn-subtle" onclick="switchView('services', true)">查看所属服务</button></td>
+              </tr>
+              <tr>
+                <td>
+                  <div style="font-weight:600;color:var(--text-primary);">service-host.exe</div>
+                  <div style="font-size:11.5px;color:var(--text-muted);font-family:Inter,sans-serif;">宿主反向代理数据面 · 业务归属见路由流量表</div>
+                </td>
+                <td>4100</td>
+                <td><span class="attr-tag proxy">宿主自身网关</span></td>
+                <td>↓ 3.4 MB/s</td>
+                <td>
+                  <div style="font-weight:600;">↑ 12.2 MB/s</div>
+                  <div class="vel-bar-track" style="width:130px;"><div class="vel-bar-fill" style="width:32%;"></div></div>
+                </td>
+                <td>86.4 GB</td>
+                <td><button class="btn-subtle">路由流量明细</button></td>
+              </tr>
+              <tr>
+                <td>
+                  <div style="font-weight:600;color:var(--text-primary);">backup_uploader.exe</div>
+                  <div style="font-size:11.5px;color:var(--state-warn-fg);font-family:Inter,sans-serif;">未在宿主登记的外部程序，正在高优外发数据</div>
+                </td>
+                <td>8812</td>
+                <td><span class="attr-tag unmanaged">未纳管外部进程</span></td>
+                <td>↓ 120 KB/s</td>
+                <td>
+                  <div style="color:var(--state-warn-fg);font-weight:600;">↑ 11.6 MB/s</div>
+                  <div class="vel-bar-track" style="width:130px;"><div class="vel-bar-fill warn" style="width:30%;"></div></div>
+                </td>
+                <td>3.2 GB</td>
+                <td><button class="btn-subtle">复制 PID 核查</button></td>
+              </tr>
+              <tr>
+                <td>
+                  <div style="font-weight:600;color:var(--text-primary);">java.exe</div>
+                  <div style="font-size:11.5px;color:var(--text-muted);font-family:Inter,sans-serif;">Spring Boot 业务实例直连外部 RDS 与支付网关</div>
+                </td>
+                <td>14820</td>
+                <td><span class="attr-tag managed">order-core-api (:25001)</span></td>
+                <td>↓ 2.2 MB/s</td>
+                <td>↑ 1.8 MB/s</td>
+                <td>19.1 GB</td>
+                <td><button class="btn-subtle" onclick="switchView('services', true)">查看所属服务</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const viewMeta = {
+      overview: {
+        title: '全局态势总览',
+        desc: '统一纳管异构进程树与反向代理入口 · 网关业务流量与全机跨网带宽独立观测'
+      },
+      services: {
+        title: '异构服务编排中心',
+        desc: '固定端口池 25000–25999 终身绑定 · 侧滑检视 Windows Job Object 进程树与崩溃现场日志'
+      },
+      radar: {
+        title: '全机进程带宽雷达',
+        desc: '秒级定位绕过反向代理直连外部的受管子进程与未登记野进程 · 本机回环流量独立单列'
+      }
+    };
+
+    function setTheme(mode) {
+      document.documentElement.setAttribute('data-theme', mode);
+      document.getElementById('btnDark').classList.toggle('active', mode === 'dark');
+      document.getElementById('btnLight').classList.toggle('active', mode === 'light');
+    }
+
+    function switchView(view) {
+      ['overview', 'services', 'radar'].forEach((k) => {
+        const el = document.getElementById('view-' + k);
+        if (k === view) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-nav') === view);
+      });
+      document.getElementById('pageTitle').textContent = viewMeta[view].title;
+      document.getElementById('pageDesc').textContent = viewMeta[view].desc;
+    }
+
+    // Boot from URL query params for deterministic UI mockup rendering (?theme=light&view=radar)
+    (function initFromQuery() {
+      const params = new URLSearchParams(window.location.search);
+      const t = params.get('theme');
+      const v = params.get('view');
+      const gap = params.get('gap');
+      if (t === 'light' || t === 'dark') setTheme(t);
+      if (v && viewMeta[v]) switchView(v);
+      if (gap === '1') document.getElementById('gapBanner').classList.add('visible');
+    })();
+  </script>
+</body>
+</html>

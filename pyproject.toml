@@ -1,0 +1,7 @@
+[project]
+name = "server-manger"
+version = "0.1.0"
+description = "服务宿主 (Service Host) 控制面与反向代理后端"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
